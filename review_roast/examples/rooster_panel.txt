@@ -1,0 +1,22 @@
+Review #DAWN
+============
+Overall merit: 2 (Weak reject)
+
+It is not surprising that a clockwork rooster crows at dawn.
+The feather model is rather obvious.
+I suspect that a louder rooster would win.
+I bet alarm clocks will catch up by spring.
+Please explain what a gear is.
+Please explain what "dawn" means.
+Theorem 2 assumes that the sun is on time.
+
+Questions for authors
+---------------------
+None
+
+Review #DUSK
+============
+Overall merit: 3 (Weak accept)
+
+The volume in crow.py does not match the one in config/barn.yaml.
+Theorem 2 fails on cloudy days, when the rooster waits for a sunrise that never comes.

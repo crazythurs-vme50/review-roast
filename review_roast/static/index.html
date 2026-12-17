@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peer Review Clinic</title>
+<!-- Browser translation would send review text to a third party. -->
+<meta name="google" content="notranslate">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23bb2d1c' stroke='%231a1d1b' stroke-width='2'/%3E%3Cpath d='M8 11l6 3M24 11l-6 3M11 23q5-5 10 0' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style nonce="__NONCE__">
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#b9d2c8, #13211d);
+  --paper: light-dark(#fdfcf7, #202926);
+  --ink: light-dark(#1a1d1b, #eceee8);
+  --soft: light-dark(#59605b, #a5aea8);
+  --rule: light-dark(#d5d7cd, #3c4843);
+  --credit: light-dark(#24694a, #8fd3ae);
+  --alert: light-dark(#a32a1b, #ffa999);
+  --stamp: var(--credit);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+[data-archetype=wishlist_wizard] { --stamp: light-dark(#5b3fb5, #b9a8ff); }
+[data-archetype=split_verdict] { --stamp: light-dark(#b5246e, #ff9ccb); }
+[data-archetype=conflict] { --stamp: light-dark(#bb2d1c, #ff9580); }
+[data-archetype=seen_it_all] { --stamp: light-dark(#626000, #d6d468); }
+[data-archetype=shared] { --stamp: light-dark(#0b6a78, #6fd6e6); }
+[data-archetype=cyber_formalist] { --stamp: light-dark(#1d599e, #8dbbf8); }
+[data-archetype=clipboard_alchemist] { --stamp: light-dark(#984c00, #f7b062); }
+
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100vh; background: var(--ground); color: var(--ink);
+  font: 16px/1.55 system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  overflow-wrap: break-word;
+}
+.column { max-width: 680px; margin: auto; padding: 24px 16px 64px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { font-weight: 750; }
+h1 { font-size: clamp(28px, 8vw, 46px); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; margin: 40px 0 8px; text-wrap: balance; }
+.lead { margin: 0; font-size: 18px; }
+.parade { display: flex; justify-content: space-between; gap: 4px; min-height: clamp(36px, 10vw, 76px); margin: 28px 8px clamp(-9px, -1.1vw, -3px); }
+.parade button { flex: 0 1 76px; border: 0; padding: 0; background: none; line-height: 0; border-radius: 8px; }
+.parade .mascot { width: 100%; height: auto; aspect-ratio: 1; transition: transform .18s; }
+.parade button:hover .mascot, .parade button:focus-visible .mascot { transform: translateY(-9px) rotate(-5deg); }
+.small { margin: 14px 0 0; font-size: 14px; color: var(--soft); }
+.textlink { border: 0; padding: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
+
+button, .file { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: wait; opacity: .6; }
+#summary { outline: none; }
+:focus-visible, .file:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
+.primary, .plain {
+  min-height: 44px; padding: 8px 18px; border-radius: 6px; border: 1.5px solid var(--ink);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.primary { background: var(--ink); color: var(--paper); font-weight: 650; }
+.plain { background: transparent; }
+.plain:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.langs { display: flex; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.langs button { border: 0; background: none; min-height: 44px; min-width: 52px; padding: 0 12px; }
+.langs button:focus-visible { outline-offset: -4px; }
+.langs [aria-pressed=true] { background: var(--ink); color: var(--paper); }
+
+.paper { background: var(--paper); border-radius: 4px; box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 18%, transparent); }
+.intake { position: relative; padding: 20px; }
+.intake.dragging { outline: 3px dashed var(--ink); outline-offset: 4px; }
+label, .label { display: block; font-weight: 600; }
+textarea {
+  width: 100%; font: 16px/1.5 system-ui, sans-serif; color: inherit;
+  background: transparent; border: 1.5px solid var(--rule); border-radius: 6px; padding: 12px;
+}
+textarea { display: block; resize: vertical; margin-top: 8px; }
+#text { height: 210px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.link .row { margin-top: 8px; }
+.link input { flex: 1 1 260px; width: auto; }
+.samples { margin-top: 24px; }
+.status { min-height: 24px; margin: 16px 0 0; font-weight: 600; }
+.status.error { color: var(--alert); }
+
+.again { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 24px 0; }
+.again p { margin: 0; font-weight: 600; }
+.again button { flex: none; }
+.group { font: 600 15px var(--mono); margin: 32px 0 12px; }
+.result { margin-bottom: 40px; }
+.slip { position: relative; padding: 34px 28px 20px; border-radius: 0 0 4px 4px; }
+.slip::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 12px;
+  background: radial-gradient(circle at 10px 0, var(--ground) 5px, transparent 5.5px) 0 0 / 20px 12px repeat-x;
+}
+.head { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; }
+.fields { margin: 0; font: 14px/1.7 var(--mono); display: grid; grid-template-columns: auto 1fr; column-gap: 14px; }
+.fields dt { color: var(--soft); }
+.fields dd { margin: 0; }
+.stamp {
+  flex: none; max-width: 210px; margin: 4px 4px 0 0; padding: 9px 14px; transform: rotate(-6deg);
+  border: 3px double var(--stamp); outline: 1.5px solid var(--stamp); outline-offset: 2px; border-radius: 4px;
+  color: var(--stamp); font-size: 19px; font-weight: 800; line-height: 1.2; text-align: center; text-wrap: balance;
+}
+.who { flex: none; display: flex; align-items: center; gap: 14px; }
+.mascot { flex: none; width: 92px; height: 92px; stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+.mascot { --tint: color-mix(in srgb, var(--stamp) 30%, var(--paper)); }
+.solid { fill: var(--stamp); }
+.tint { fill: var(--tint); }
+.paper { fill: var(--paper); }
+.bare, .dot, .pale-dot { stroke: none; }
+.dot { fill: var(--ink); }
+.pale-dot { fill: var(--paper); }
+.line { fill: none; }
+.thin { stroke-width: 1.8; }
+.pale { stroke: var(--paper); }
+.orange { fill: light-dark(#f2962f, #e98a24); }
+.leaf { fill: var(--credit); }
+.spark { fill: light-dark(#f7c948, #e0b02f); }
+.quip { margin: 24px 0 0; font-size: clamp(18px, 3.4vw, 21px); line-height: 1.3; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
+:lang(zh) .quip, :lang(zh) h1 { letter-spacing: 0; line-height: 1.32; }
+.findings { list-style: none; margin: 20px 0 0; padding: 0; }
+.findings li { border-top: 1px solid var(--rule); padding: 14px 0; }
+.finding { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.badge { border: 1.5px solid var(--stamp); color: var(--stamp); border-radius: 99px; padding: 2px 12px; font-weight: 650; }
+.badge.credit { border-color: var(--credit); background: var(--credit); color: var(--paper); }
+.badge.note { border-color: var(--soft); color: var(--soft); }
+.where { font: 14px var(--mono); color: var(--soft); }
+.findings p { margin: 6px 0 0; }
+.quote { margin: 10px 0 0; padding: 0; font: 14px/1.55 var(--mono); }
+.quote div { display: grid; grid-template-columns: 5ch 1fr; gap: 8px; }
+.quote dt { color: var(--soft); text-align: right; }
+.quote dd { margin: 0; white-space: pre-wrap; }
+.topic { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; }
+.topic .badge { grid-column: 1 / -1; justify-self: start; }
+.topic > :nth-child(2):last-child { grid-column: 1 / -1; }
+.side { border-left: 3px solid var(--stamp); padding-left: 12px; }
+.side.credit { border-color: var(--credit); }
+.side p { margin: 0; }
+.side .says { font-weight: 600; }
+.more summary { width: fit-content; min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; color: var(--soft); }
+.more summary::before { content: "+"; font-size: 20px; }
+.more[open] summary::before { content: "−"; }
+.more summary:hover { color: var(--ink); }
+.fine { border-top: 1px solid var(--rule); margin: 0; padding-top: 12px; font-size: 13px; color: var(--soft); }
+[data-archetype=clean_slate] .quip { font-weight: 500; }
+.export { margin-top: 12px; padding: 16px; }
+.export p { margin: 0; }
+.export .reply { margin-top: 18px; }
+.export .reply textarea { height: 96px; }
+.export textarea { height: 190px; font: 14px/1.5 var(--mono); }
+
+.poster { display: block; width: min(100%, 400px); height: auto; margin: 14px 0 0; border-radius: 4px; }
+
+.armor { margin-top: 72px; }
+.armor .label { display: flex; justify-content: space-between; gap: 16px; }
+.plates { display: grid; list-style: none; margin: 34px 0 0; padding: 0; }
+.plates li {
+  grid-area: 1 / 1; position: relative; display: flex; align-items: center; min-height: 92px; padding: 16px 20px;
+  background: var(--paper); border: 1.5px solid var(--ink); border-radius: 6px; font-weight: 600;
+}
+.plates li:nth-last-child(2) { transform: translateY(-9px) scale(.975); }
+.plates li:nth-last-child(3) { transform: translateY(-18px) scale(.95); }
+.plates li:nth-last-child(4) { transform: translateY(-27px) scale(.925); }
+.plates .lining {
+  gap: 18px; justify-content: space-between; padding: 18px 22px; border-radius: 18px; font-weight: 400;
+  border-color: var(--credit); outline: 1.5px dashed var(--credit); outline-offset: -8px;
+}
+.lining small { color: var(--credit); font-size: 14px; font-weight: 600; }
+.lining p { margin: 4px 0 0; font-size: 18px; line-height: 1.65; text-wrap: pretty; }
+.lining .mascot { flex: none; width: 76px; height: 76px; }
+.care { margin: 36px 0 0; font-size: 14px; color: color-mix(in srgb, var(--soft) 85%, var(--ink)); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 20px 0 0; font-size: 14px; }
+.links[hidden] { display: none; }
+.links a { color: var(--soft); }
+dialog {
+  width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; padding: 24px;
+  border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink);
+}
+dialog::backdrop { background: rgb(0 0 0 / .5); }
+dialog h2 { margin: 0; font-size: 24px; }
+.guide-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.roster { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 18px 0 0; }
+.roster button { display: grid; place-items: center; padding: 6px 2px; border: 1.5px solid transparent; border-radius: 8px; background: none; }
+.roster button:hover { background: color-mix(in srgb, var(--stamp) 12%, transparent); }
+.roster [aria-pressed=true] { border-color: var(--stamp); background: color-mix(in srgb, var(--stamp) 14%, transparent); }
+.roster .mascot { width: 100%; max-width: 54px; height: auto; aspect-ratio: 1; }
+#guide { width: min(680px, calc(100vw - 32px)); }
+#guide-card { min-height: 330px; margin: 18px 0 0; padding: 22px 0 0; border-top: 1px solid var(--rule); }
+#guide-card .who { justify-content: flex-start; gap: 20px; margin: 0; }
+.more .findings { margin-top: 0; }
+#guide-card .mascot { width: 112px; height: 112px; }
+#guide-card .about { margin: 18px 0 0; font-size: 18px; }
+#guide-card .quip { margin: 10px 0 0; color: var(--stamp); }
+#guide-card .small { margin: 22px 0 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+dialog ol { padding-left: 22px; }
+dialog li { margin: 10px 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fresh .stamp { animation: thump .32s .12s ease-in both; }
+  .plates.clank li:last-child { animation: clank .22s ease-out; }
+  .plates.clank .lining:last-child { animation: turn .42s ease-out; }
+}
+@keyframes thump { from { opacity: 0; transform: rotate(-14deg) scale(2); } }
+@keyframes turn { from { opacity: 0; transform: perspective(700px) rotateX(-85deg); } }
+@keyframes clank { from { opacity: 0; transform: translateY(-40px) rotate(2deg); } }
+
+@media (max-width: 520px) {
+  .slip { padding-inline: 18px; }
+  .head { flex-direction: column; }
+  .roster { grid-template-columns: repeat(4, 1fr); }
+  #guide-card .mascot { width: 84px; height: 84px; }
+  #guide-card .stamp { flex: 0 1 auto; }
+  .again { flex-wrap: wrap; }
+  .topic { grid-template-columns: 1fr; }
+  .who { align-self: flex-end; gap: 10px; margin: -6px 6px 0 0; }
+  .mascot { width: 72px; height: 72px; }
+}
+</style>
+</head>
+<body>
+<!-- One mascot per archetype, plus one for feuding reviews. Colours come from the card. -->
+<svg hidden>
+  <symbol id="m-wishlist_wizard" viewBox="0 0 96 96">
+    <path class="tint" d="M18 88c-4-28 6-44 28-44s32 16 28 44z"/>
+    <path class="solid" d="M14 47c18-8 46-8 64 0l-18-9C59 25 56 13 49 5c-9 8-15 20-17 33z"/>
+    <path class="paper bare" d="m45 19 2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/>
+    <circle class="dot" cx="38" cy="59" r="3"/><circle class="dot" cx="54" cy="59" r="3"/>
+    <path class="line" d="M41 67q5 5 10 0"/>
+    <path class="paper" d="M60 62h26v22q0 7-7 7H60z"/>
+    <path class="line thin" d="M66 69h14M66 75h14M66 81h14"/>
+    <circle class="tint" cx="60" cy="74" r="5"/>
+  </symbol>
+  <symbol id="m-split_verdict" viewBox="0 0 96 96">
+    <path class="tint" d="M48 12a36 36 0 0 1 0 72l6-18-10-14 9-16z"/>
+    <path class="solid" d="M48 12a36 36 0 0 0 0 72l6-18-10-14 9-16z"/>
+    <path class="line pale" d="M23 43q5-6 10 0M26 60q6 8 15 7"/>
+    <circle class="dot" cx="67" cy="45" r="3"/>
+    <path class="line" d="m61 36 12 4M62 67q6-7 13-3"/>
+  </symbol>
+  <symbol id="m-cyber_formalist" viewBox="0 0 96 96">
+    <path class="line" d="M42 18V9"/><circle class="solid" cx="42" cy="8" r="4"/>
+    <rect class="tint" x="14" y="18" width="56" height="40" rx="9"/>
+    <rect class="solid" x="22" y="28" width="40" height="17" rx="8"/>
+    <circle class="paper bare" cx="33" cy="36.5" r="4"/><circle class="paper bare" cx="51" cy="36.5" r="4"/>
+    <path class="line" d="M36 51h12"/>
+    <path class="tint" d="M22 58h40v30H22z"/>
+    <path class="paper" d="M34 64h30v27H34z"/>
+    <path class="line thin" d="M40 71h18M40 77h18M40 83h10"/>
+    <path class="line" d="M62 68q12 0 16-9"/>
+    <path class="solid" d="M74 40h10v12h6v9H68v-9h6z"/>
+  </symbol>
+  <symbol id="m-clipboard_alchemist" viewBox="0 0 96 96">
+    <rect class="solid" x="10" y="16" width="52" height="72" rx="7"/>
+    <path class="paper" d="M17 25h38v56H17z"/>
+    <path class="tint" d="M25 10h22v13H25z"/>
+    <circle class="dot" cx="29" cy="43" r="3"/><circle class="dot" cx="44" cy="43" r="3"/>
+    <path class="line" d="M31 52q6 5 11 0"/>
+    <path class="line thin" d="M24 64h24M24 71h16"/>
+    <path class="paper" d="M68 48h12v14l11 22q2 5-4 5H61q-6 0-4-5l11-22z"/>
+    <path class="tint" d="M63 74h22l5 10q2 5-4 5H62q-6 0-4-5z"/>
+    <path class="line" d="M65 48h18"/>
+    <path class="line" d="M74 26v12M69 29l10 6M79 29l-10 6M87 12v8M83.5 14l7 4M90.5 14l-7 4"/>
+  </symbol>
+  <symbol id="m-clean_slate" viewBox="0 0 96 96">
+    <path class="tint" d="M8 86c-3-26 6-40 22-43 4-9 12-12 24-12 22 0 33 12 34 29 0 12-6 17-14 18l2 8z"/>
+    <path class="tint" d="M36 38q-5-11 4-11 6 1 7 7"/>
+    <path class="line" d="M49 51q5 4 10 0"/>
+    <path class="solid" d="M78 46q11 1 10 11-9 2-13-4z"/>
+    <path class="line" d="M70 68q7 3 13-2"/>
+    <circle class="orange" cx="61" cy="20" r="11"/>
+    <path class="leaf" d="M61 10q3-8 12-6-2 8-12 6z"/>
+  </symbol>
+  <symbol id="m-seen_it_all" viewBox="0 0 96 96">
+    <path class="solid" d="M16 14q8 8 18 8h14q10 0 18-8 5 12 4 26v22c0 18-11 27-29 27S12 80 12 62V40q-1-14 4-26z"/>
+    <path class="tint" d="M41 89c-12 0-18-8-18-18s7-17 18-17 18 7 18 17-6 18-18 18z"/>
+    <circle class="paper" cx="28" cy="40" r="12"/><circle class="paper" cx="54" cy="40" r="12"/>
+    <circle class="dot" cx="29" cy="42" r="4"/><circle class="dot" cx="53" cy="42" r="4"/>
+    <path class="line" d="M18 34h20M44 34h20"/>
+    <path class="orange" d="m41 47 5 7h-10z"/>
+    <path class="line thin" d="M34 68q3 3 6 0M42 68q3 3 6 0M38 76q3 3 6 0"/>
+    <path class="solid" d="M64 88h24l-4-8H68z"/>
+    <circle class="tint" cx="76" cy="67" r="14"/>
+    <path class="line pale" d="M68 64q2-6 8-7"/>
+  </symbol>
+  <symbol id="m-shared" viewBox="0 0 96 96">
+    <circle class="solid" cx="48" cy="52" r="36"/><circle class="paper" cx="48" cy="52" r="26"/><circle class="tint" cx="48" cy="52" r="17"/>
+    <circle class="dot" cx="42" cy="50" r="2.6"/><circle class="dot" cx="54" cy="50" r="2.6"/>
+    <path class="line" d="M42 57q6 5 12 0"/>
+    <path class="line" d="m8 8 20 22M88 8 68 30M48 95V79M6 16l3-8 8-2M90 16l-3-8-8-2M42 92l6-5 6 5"/>
+  </symbol>
+  <symbol id="m-conflict" viewBox="0 0 96 96">
+    <path class="solid" d="M4 88c-2-32 4-46 18-46s21 14 20 46z"/>
+    <path class="tint" d="M92 88c2-32-4-46-18-46s-21 14-20 46z"/>
+    <path class="line pale" d="m17 53 8 4M37 53l-7 4M22 72q6-5 12 0"/>
+    <circle class="pale-dot" cx="22" cy="62" r="3"/><circle class="pale-dot" cx="34" cy="62" r="3"/>
+    <path class="line" d="m79 53-8 4M59 53l7 4M74 72q-6-5-12 0"/>
+    <circle class="dot" cx="74" cy="62" r="3"/><circle class="dot" cx="62" cy="62" r="3"/>
+    <path class="spark" d="m48 6 4 12 11-5-6 10 11 6-12 3 2 12-10-8-10 8 2-12-12-3 11-6-6-10 11 5z"/>
+  </symbol>
+</svg>
+<div class="column">
+  <header>
+    <span class="brand" data-t="name"></span>
+    <div class="langs" role="group" aria-label="Language / 语言">
+      <button type="button" data-lang="en" lang="en">EN</button>
+      <button type="button" data-lang="zh" lang="zh">中文</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="intake">
+      <h1 data-t="title"></h1>
+      <p class="lead"><span data-t="lead"></span> <button type="button" class="textlink" data-t="meet" data-guide></button></p>
+      <div class="parade" id="parade"></div>
+      <div class="paper intake" id="drop">
+        <form id="text-form">
+          <label for="text" data-t="textLabel"></label>
+          <!-- Cloud spelling and grammar services would send the text away. -->
+          <textarea id="text" spellcheck="false" autocomplete="off" autocorrect="off" data-gramm="false"></textarea>
+          <div class="row">
+            <button class="primary" data-t="run"></button>
+            <label class="plain file"><input type="file" id="files" accept=".txt,.md,.text" multiple><span data-t="files"></span></label>
+          </div>
+          <p class="small"><span data-t="local"></span> <span data-t="agree"></span><button type="button" class="textlink" data-t="termsLink" data-terms></button><span data-t="stop"></span></p>
+        </form>
+      </div>
+      <div class="samples" id="samples" hidden>
+        <span class="label" data-t="samples"></span>
+        <div class="row" id="chips"></div>
+      </div>
+    </section>
+
+    <section id="output" hidden>
+      <div class="again">
+        <p id="summary" tabindex="-1"></p>
+        <div class="row">
+          <button type="button" class="plain" data-t="guide" data-guide></button>
+          <button type="button" class="plain" id="again" data-t="again"></button>
+        </div>
+      </div>
+      <div id="cards"></div>
+    </section>
+    <p class="status" id="status" role="status"></p>
+  </main>
+
+  <footer class="armor">
+    <p class="label"><span data-t="armorTitle"></span><span id="armor-count"></span></p>
+    <ol class="plates" id="plates" aria-live="polite"></ol>
+    <div class="row">
+      <button type="button" class="plain" id="more-armor"></button>
+      <button type="button" class="plain" id="peel"></button>
+      <button type="button" class="plain" data-t="termsTitle" data-terms></button>
+    </div>
+    <p class="care" data-t="care"></p>
+    <p class="links" id="links" hidden><a id="source" data-t="source_code" target="_blank" rel="noreferrer"></a><a id="privacy" data-t="privacy" target="_blank" rel="noreferrer"></a></p>
+  </footer>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="guide-head"><h2 id="guide-title" data-t="guide"></h2><button type="button" class="plain" id="guide-close" data-t="guideClose"></button></div>
+    <div class="roster" id="roster"></div>
+    <div id="guide-card" aria-live="polite"></div>
+  </dialog>
+  <dialog id="terms" aria-labelledby="terms-title">
+    <h2 id="terms-title" data-t="termsTitle"></h2>
+    <ol id="terms-list"></ol>
+    <button type="button" class="primary" id="terms-close" data-t="termsClose"></button>
+  </dialog>
+</div>
+
+<script nonce="__NONCE__">
+"use strict";
+const MAX_BYTES = 1024 * 1024;
+const COPY = {
+  en: {
+    name: "Peer Review Clinic", title: "Which reviewer did you get?",
+    lead: "Paste a review for a silly little receipt, then go write the rebuttal.",
+    local: "Pasted text and files stay on this computer. Nothing is saved.",
+    localWeb: "Your review stays in this browser tab. It is not uploaded or saved. Once the page has started, it even works offline.",
+    chinese: "The fixed rules only read English. For a Chinese review, try “Ask an LLM”.",
+    starting: "Starting Python inside your browser. The first visit downloads about 6 MB…",
+    source_code: "Source code and local version", privacy: "Privacy", more: n => `Show ${n} more ${n === 1 ? "badge" : "badges"}`,
+    localLlm: "Pasted text and files stay on this computer unless you press “Analyze with the API”. Nothing is saved.",
+    agree: "By running it, you confirm you may use this review and accept the ", termsLink: "terms",
+    textLabel: "Paste a review in English, or drop .txt and .md files here",
+    meet: "Meet all eight types", guide: "Field guide", guideClose: "Close", guideBadges: "Badges that go with it", guideTopics: "What they can disagree about",
+    run: "Run the checkup", files: "Choose files",
+    samples: "No review at hand? Try a made-up one",
+    stop: ".", again: "New checkup", working: "Running the checkup…",
+    summary: n => n === 1 ? "1 review checked" : `${n} reviews checked`,
+    source: n => `Source ${n}`, review: "Review",
+    join: ". ", sentence: ". ", words: n => `${n} words`, share: "Make a picture", save: "Save", copyImage: "Copy picture", copyWords: "Copy as text", swap: "Other disclaimer",
+    shareNote: "It shows the type, the quip and the badges. No verdict, scores, line numbers or review text. If your paper is under anonymous review, post it after the decision.",
+    posterHead: "Peer review checkup", posterWaiver: "Just for fun. Not evidence of anything.",
+    armorTitle: "Disclaimers", armorCount: n => `Armor: ${n} ${n === 1 ? "layer" : "layers"}`, moreArmor: "Add a layer", armorFull: "Fully armored. The joke can no longer move.",
+    care: "They reviewed a PDF. Nobody reviewed you.",
+    peel: "Take a layer off", peelMore: "Take off another", rearm: "Put it back on", restack: "Start over", bare: "No armor left", lining: n => `Inside layer ${n}`,
+    termsTitle: "Terms, unfortunately serious", termsClose: "Fine",
+    prompt: "Ask an LLM", show: "Show excerpts", hide: "Hide excerpts",
+    copied: "Copied", copy: "Copy",
+    copyBlocked: "Copying was blocked. Use Save.",
+    manual: "The browser blocked copying. Select the text and copy it yourself.",
+    promptNote: "Copy this prompt into any LLM chat. It contains the review text, so do not use a third-party service for a confidential review.",
+    ask: "Analyze with the API", askSend: "Send", askWorking: "Waiting for the model. This can take a minute…",
+    askNote: (id, {host, model}) => `This sends the text of ${id} to ${host} (${model}) and may cost money. Do not send a confidential review to a third-party service.`,
+    replyLabel: "Then paste the model's answer here", apply: "Add to the card",
+    noneAdded: "The model found nothing to add.",
+    noneSurvived: n => `Nothing added. ${n} ${n === 1 ? "finding" : "findings"} did not match the review text.`,
+    errors: {
+      empty: "Paste some review text first.",
+      bad_reply: "That is not the JSON answer the prompt asks for. Copy the whole answer, from { to }.",
+      llm_auth: "The provider rejected the API key. Check it and restart review-roast.",
+      llm_denied: "The provider denied access. The key may lack permission, or your region is not supported.",
+      llm_no_credit: "The account has no credit or quota left.",
+      llm_no_model: "The provider does not know this model or address. Check --model and --api-base.",
+      llm_rate_limit: "Too many requests for this key. Wait a little and send it again.",
+      llm_too_long: "This review is too long for the model. Choose another one with --model.",
+      llm_unavailable: "The provider is overloaded or down. Try again later.",
+      llm_timeout: "The model took too long to answer. Send it again, or choose a faster one with --model.",
+      llm_network: "Could not reach the provider. Check your connection and proxy.",
+      llm_truncated: "The model ran out of space before it finished. Send it again or use another model.",
+      llm_refused: "The model declined to answer. Try another one with --model.",
+      llm_bad_reply: "The model did not answer in the requested format. Send it again or use another model.",
+      llm_failed: "The provider rejected the request.",
+      bad_file: "Only .txt and .md files work here.",
+      too_large: "That is over the 1 MB limit. Split it and try again.",
+      engine: "The page could not finish loading. Check your connection and try again.",
+      network: "The local server is not answering. Check that review-roast is still running in the terminal.",
+      other: "That did not work. Reload the page and try again.",
+    },
+  },
+  zh: {
+    name: "审稿意见体检中心", title: "你这次抽到了哪种审稿人？",
+    lead: "贴段审稿意见，打张体检小票。笑完还得回去写 rebuttal。",
+    local: "粘贴的文字和文件只在这台电脑上处理，不会保存。",
+    localWeb: "评审只留在这个浏览器标签页里，不上传，也不保存。页面启动后，断网也能用。",
+    chinese: "固定规则只认英文。中文评审可以点“问大模型”试试。",
+    starting: "正在浏览器里启动 Python，第一次打开要下载约 6 MB…",
+    source_code: "源码和本地版", privacy: "隐私说明", more: n => `再看 ${n} 枚徽章`,
+    localLlm: "粘贴的文字和文件只在这台电脑上处理，不会保存；只有点了“用 API 分析”才会发出去。",
+    agree: "点下去就代表你有权使用这份评审，也接受", termsLink: "免责条款",
+    textLabel: "粘贴英文审稿意见，或把 .txt、.md 文件拖到这里",
+    meet: "看看全部八种人格", guide: "人格图鉴", guideClose: "关上", guideBadges: "相关的徽章", guideTopics: "他们可能在这些事上吵起来",
+    run: "开始体检", files: "选择文件",
+    samples: "手头没有审稿意见？拿编好的试试",
+    stop: "。", again: "再检一份", working: "正在体检…",
+    summary: n => `已检查 ${n} 份评审`,
+    source: n => `来源 ${n}`, review: "评审",
+    join: "，", sentence: "。", words: n => `${n} 个单词`, share: "做成图片", save: "保存图片", copyImage: "复制图片", copyWords: "复制文字", swap: "换一句甲",
+    shareNote: "图里只有人格、锐评和徽章，没有结论、分数、行号和原文。论文还在匿名评审的话，建议等结果出来再发。",
+    posterHead: "审稿意见体检报告", posterWaiver: "仅供图一乐，不能当证据。",
+    armorTitle: "叠甲区", armorCount: n => `护甲 ${n} 层`, moreArmor: "再叠一层", armorFull: "甲叠太厚，已经迈不开腿了。",
+    care: "他们审的是一份 PDF，没有人在审你。",
+    peel: "卸一层看看", peelMore: "再卸一层", rearm: "穿回去", restack: "从头再叠", bare: "甲卸完了", lining: n => `第 ${n} 层的里子`,
+    termsTitle: "免责条款（这里是认真的）", termsClose: "行吧",
+    prompt: "问大模型", show: "显示原文", hide: "收起原文",
+    copied: "已复制", copy: "复制",
+    copyBlocked: "浏览器不让复制，请用保存图片",
+    manual: "浏览器不允许自动复制，请手动选中文字复制。",
+    promptNote: "把这段 prompt 复制给任意一个大模型。里面有评审原文，保密的评审请不要贴到第三方服务。",
+    ask: "用 API 分析", askSend: "发送", askWorking: "正在等模型回答，可能要一分钟…",
+    askNote: (id, {host, model}) => `${id} 的原文会发给 ${host}（${model}），可能产生费用。保密的评审请不要发给第三方服务。`,
+    replyLabel: "再把模型的回答贴回这里", apply: "加到卡片上",
+    noneAdded: "模型没有发现可以补充的。",
+    noneSurvived: n => `没有添加。有 ${n} 条和评审原文对不上。`,
+    errors: {
+      empty: "请先粘贴审稿意见。",
+      bad_reply: "这不是 prompt 要求的 JSON 回答。请从 { 到 } 完整复制。",
+      llm_auth: "服务商不认这个 API key，请检查后重启 review-roast。",
+      llm_denied: "服务商拒绝访问：可能是 key 没有权限，也可能是不支持你所在的地区。",
+      llm_no_credit: "账户余额或额度用完了。",
+      llm_no_model: "服务商不认识这个模型或地址，请检查 --model 和 --api-base。",
+      llm_rate_limit: "请求太频繁，被服务商限流了。等一会儿再发。",
+      llm_too_long: "这份评审超出了模型的长度上限，请用 --model 换一个模型。",
+      llm_unavailable: "服务商那边过载或出故障了，请稍后再试。",
+      llm_timeout: "模型太久没有回答。可以再发一次，或用 --model 换个快一点的。",
+      llm_network: "连不上服务商，请检查网络和代理。",
+      llm_truncated: "模型没写完就用光了输出长度。可以再发一次，或换一个模型。",
+      llm_refused: "模型拒绝回答，请用 --model 换一个模型。",
+      llm_bad_reply: "模型没有按要求的格式回答。可以再发一次，或换一个模型。",
+      llm_failed: "服务商拒绝了这次请求。",
+      bad_file: "这里只支持 .txt 和 .md 文件。",
+      too_large: "内容超过 1 MB 上限，请拆开再试。",
+      engine: "页面没能加载完，请检查网络后再试一次。",
+      network: "本地服务没有响应，请确认终端里的 review-roast 还在运行。",
+      other: "没有成功，请刷新页面再试。",
+    },
+  },
+};
+
+const ARMOR = {
+  en: [
+    "Sorry if this joke offended you. If it didn't, sorry about the joke.",
+    "We roast the text, not the person. The person has your score.",
+    "If you review papers too, try your own reviews first. Then we can be friends.",
+    "Reviewing is unpaid work. So is making fun of it.",
+    "This won't prove the reviewer wrong; at best it shows you need a break.",
+    "Please do not attach this to your rebuttal. We mean it. Please.",
+    "A badge does not mean the reviewer used AI. It does not mean they didn't. We said nothing.",
+    "If you are the reviewer: thank you, great points, we will fix it in the next version.",
+    "If you are the program chair: this is a project about toasters.",
+    "Not affiliated with any conference, journal, submission system or owl.",
+    "The jokes come without warranty. Some came without a punchline.",
+    "Do not guess who the reviewer is. If you guess right, do not tell us.",
+    "Now drink some water, sleep, and answer every point politely.",
+  ],
+  zh: [
+    "抱歉，如果这个玩笑冒犯了你。如果没有，那抱歉，是笑话不行。",
+    "我们只吐槽文字，不吐槽人。人我们惹不起，人手里有分。",
+    "你要是也审稿，建议先测测自己写的。测完我们就是朋友了。",
+    "审稿是无偿劳动，吐槽审稿也是。大家都不容易。",
+    "这证明不了审稿人错了，顶多说明你该歇会儿了。",
+    "请不要把这张图附在 rebuttal 里。真的，不要。",
+    "有徽章不代表对方用了 AI，也不代表没用。我们什么都没说。",
+    "如果你就是那位审稿人：辛苦了，意见很有道理，下一版就改。",
+    "如果你是程序主席：这是一个关于烤面包机的项目。",
+    "本项目与任何会议、期刊、投稿系统均无关联，与猫头鹰也不熟。",
+    "笑话不保修。有几个出厂时就没带笑点。",
+    "别猜审稿人是谁。猜中了也别告诉我们。",
+    "看完请喝水、睡觉，然后客客气气地逐条回复。",
+  ],
+};
+// The inside of each armor layer, in the same order as ARMOR: what we mean when we stop joking.
+const LINING = {
+  en: [
+    "A rough review stings, mostly because you put real work into the paper.",
+    "A low score only says this draft did not convince these reviewers.",
+    "People make mistakes. Sometimes a reviewer misreads a section, and sometimes the draft isn't there yet. Both happen every cycle.",
+    "Peer review has plenty of luck in it: when NeurIPS 2021 gave the same papers to two committees, about half of what one accepted was rejected by the other.",
+    "Even the greatest work had its doubters. A journal rejected Peter Higgs's 1964 paper on what is now called the Higgs model; he won the Nobel Prize in 2013.",
+    "The rebuttal does not have to happen tonight. After some sleep, most comments look less fierce.",
+    "More and more reviews are written with AI, but a model can't replace a peer who read the paper. Try not to take it to heart.",
+    "Even a harsh review usually has one useful point. Fix that one and set the rest aside.",
+    "The reviewer was probably chasing a deadline too. If they missed your point, it may still be a good point.",
+    "Many people you admire have been rejected as well. They just didn't post about it.",
+    "Not every idea pans out; what you figured out helps the next paper.",
+    "If it gets to you, talk to a friend or labmate instead of stewing over the PDF.",
+    "Keep doing the research you find meaningful. No paper wins over every reviewer at once.",
+  ],
+  zh: [
+    "看完审稿意见心里难受很正常，毕竟论文是你真花心思做的。",
+    "低分只说明这版稿子没说服这几位审稿人。",
+    "谁都会出错。有时是审稿人看岔了，有时是这版确实还能改，都很常见。",
+    "审稿本来就有运气成分。NeurIPS 2021 把同一批论文分给两组人审，一组录用的论文，另一组拒了大约一半。",
+    "再伟大的工作，当年也有人不看好。1964 年 Peter Higgs 关于“希格斯模型”的短文被期刊拒了，2013 年他拿了诺贝尔奖。",
+    "rebuttal 不用今晚就写。睡一觉再看，那几条意见多半没有昨晚那么凶。",
+    "用 AI 审稿的人越来越多，但它代替不了真正读过论文的同行，犯不着为它灰心。",
+    "再难听的意见里，通常也有一两条能帮论文改好。挑有用的改，别的先放一边。",
+    "审稿人多半也在赶自己的 deadline。没看懂你的想法，不等于你的想法不好。",
+    "你佩服的那些人，很多也被拒过，只是没有发朋友圈。",
+    "不是每个想法都能成，但做这篇时弄明白的东西不会白费。",
+    "真觉得憋闷就找朋友或同门聊两句，别自己死磕。",
+    "继续做你觉得有意义的研究就好，哪有论文能让所有审稿人都点头。",
+  ],
+};
+const TERMS = {
+  en: [
+    "This is a joke. It does not measure the quality of a review, a reviewer or a paper, and it does not detect AI use.",
+    "Only use reviews that you are allowed to use. Venues have different confidentiality rules. Check yours first. These terms do not override them.",
+    "If you are a reviewer or committee member, do not put other people's reviews or submissions in here, and never send them to an LLM.",
+    "If the paper is under anonymous review, post nothing that could connect you to it before the decision.",
+    "Do not use this to identify, contact, shame or report a reviewer, or as an argument in a rebuttal.",
+    "The LLM features send the review text to the provider you choose, under its terms and at your cost. The answer may be wrong.",
+    "Not affiliated with or endorsed by any venue, publisher, submission system or model provider.",
+    "Provided as is, without any warranty. As far as the law allows, you are responsible for how you use it and what you post.",
+  ],
+  zh: [
+    "这是个玩笑。它不衡量评审、审稿人或论文的质量，也不检测是否使用了 AI。",
+    "只使用你有权使用的评审。各个会议和期刊的保密规定不同，请先查清楚，本条款不能替代它们。",
+    "如果你是审稿人或程序委员，请不要把别人的评审或投稿放进来，更不要发给 LLM。",
+    "如果论文还在匿名评审，结果出来之前不要发布任何能把你和论文联系起来的内容。",
+    "不要用它猜测、联系、羞辱或举报审稿人，也不要在 rebuttal 里拿它当论据。",
+    "LLM 功能会把评审原文发给你选择的服务商，适用对方的条款，费用由你承担，回答也可能出错。",
+    "本项目与任何会议、期刊、出版方、投稿系统、模型服务商均无关联，也未获其认可。",
+    "按现状提供，不作任何担保。在法律允许的范围内，如何使用、发布什么，由你自己负责。",
+  ],
+};
+
+const SVG = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const t = () => COPY[lang];
+let lang = navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
+let examples = [];
+let types = null; // every card type in both languages, for the field guide
+let guideType = "wishlist_wizard";
+let llm = null; // {host, model} when the server was started with --llm
+let results = []; // one entry per source: {request, data}
+let armor = 1; // layers shown so far
+let peeled = 0; // layers taken off to read their inside
+let notice = null; // {key} for an error code, or {working: true}
+
+// Only the online version has a source link. It has no server, so Python runs in a worker here.
+const SOURCE = document.documentElement.dataset.source;
+let engine = null;
+
+function el(tag, className, ...children) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  node.append(...children);
+  return node;
+}
+
+function mascot(name) {
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("class", "mascot");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(SVG, "use");
+  use.setAttribute("href", `#m-${name}`);
+  svg.append(use);
+  return svg;
+}
+
+const portrait = (name, title) => el("div", "who", mascot(name), el("div", "stamp", title));
+
+// Taking layers off does not lose them: "put it back on" returns to the same count.
+function renderArmor() {
+  const lines = ARMOR[lang];
+  const worn = Math.min(armor, lines.length) - peeled;
+  const full = armor > lines.length;
+  const shown = (full && !peeled ? [...lines, t().armorFull] : lines.slice(0, worn)).map(text => el("li", "", text));
+  if (peeled) {
+    shown.push(el("li", "lining", el("div", "", el("small", "", t().lining(worn + 1)), el("p", "", LINING[lang][worn])), mascot("clean_slate")));
+  }
+  $("plates").replaceChildren(...shown.slice(-4));
+  $("plates").classList.remove("clank"); // Only a new layer is animated.
+  $("armor-count").textContent = worn ? t().armorCount(worn) : t().bare;
+  $("more-armor").textContent = peeled ? t().rearm : full ? t().restack : t().moreArmor;
+  $("peel").textContent = peeled ? t().peelMore : t().peel;
+  $("peel").disabled = !worn;
+}
+
+function changeArmor(change) {
+  change();
+  renderArmor();
+  void $("plates").offsetWidth; // Restart the animation.
+  $("plates").classList.add("clank");
+}
+
+// The mascots are styled by the page, so write the computed colours into a standalone image.
+async function mascotImage(name, holder) {
+  const live = document.createElementNS(SVG, "svg");
+  live.setAttribute("class", "mascot");
+  live.append(...$(`m-${name}`).cloneNode(true).children);
+  holder.append(live);
+  const flat = document.createElementNS(SVG, "svg");
+  flat.setAttribute("viewBox", "0 0 96 96");
+  flat.setAttribute("width", 480);
+  flat.setAttribute("height", 480);
+  for (const shape of live.children) {
+    const style = getComputedStyle(shape);
+    const copy = shape.cloneNode();
+    copy.removeAttribute("class");
+    for (const name of ["fill", "stroke", "stroke-width", "stroke-linejoin", "stroke-linecap"]) {
+      copy.setAttribute(name, style.getPropertyValue(name));
+    }
+    flat.append(copy);
+  }
+  const image = new Image();
+  image.src = `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(flat))}`;
+  await image.decode();
+  return image;
+}
+
+// Breaks between words, or between Chinese characters but never before closing punctuation.
+function wrapText(ctx, text, maxWidth) {
+  const parts = text.match(/[!-~\u00a0-\u024f\u2018-\u201d]+ ?|[^!-~\u00a0-\u024f\u2018-\u201d][，。、；：！？）”…]*/g) ?? [];
+  const fits = (line, width) => ctx.measureText(line.trimEnd()).width <= width;
+  const fill = (width, pieces = parts) => pieces.reduce((lines, part) => {
+    const next = lines.at(-1) + part;
+    if (lines.at(-1) && !fits(next, width)) lines.push(part);
+    else lines[lines.length - 1] = next;
+    return lines;
+  }, [""]);
+  const count = fill(maxWidth).length;
+  // Chinese reads better when a line ends at punctuation.
+  const clauses = fill(maxWidth, text.split(/(?<=[，。；：！？])/));
+  if (clauses.length === count && clauses.every(line => fits(line, maxWidth))) return clauses;
+  let width = maxWidth;
+  while (width > 200 && fill(width - 20).length === count) width -= 20; // Even out the lines.
+  return fill(width).map(line => line.trim());
+}
+
+// Draws only what the server put in `share`, which never holds anything from the review itself.
+async function drawPoster(canvas, share, armorLine) {
+  const [W, H] = [1080, 1440];
+  canvas.width = W;
+  canvas.height = H;
+  const holder = el("div", "");
+  holder.dataset.archetype = share.archetype;
+  Object.assign(holder.style, {colorScheme: "light", position: "fixed", left: "-999px"});
+  document.body.append(holder);
+  const colour = value => {
+    const probe = el("i", "");
+    probe.style.color = value;
+    holder.append(probe);
+    return getComputedStyle(probe).color;
+  };
+  const [stamp, credit, ink, soft, paper, rule] = ["stamp", "credit", "ink", "soft", "paper", "rule"].map(name => colour(`var(--${name})`));
+  const ground = colour("color-mix(in srgb, var(--stamp) 34%, var(--paper))");
+  const image = await mascotImage(share.archetype, holder);
+  const sans = getComputedStyle(document.body).fontFamily;
+  const mono = getComputedStyle(document.querySelector(".brand")).fontFamily;
+  holder.remove();
+
+  const ctx = canvas.getContext("2d");
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "center";
+  const text = (lines, size, weight, color, top, leading) => {
+    ctx.font = `${weight} ${size}px ${sans}`;
+    ctx.fillStyle = color;
+    lines.forEach((line, i) => ctx.fillText(line, W / 2, top + leading * (i + .5)));
+  };
+  const measure = (value, size, weight, width) => {
+    ctx.font = `${weight} ${size}px ${sans}`;
+    return wrapText(ctx, value, width);
+  };
+
+  ctx.fillStyle = ground;
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = paper;
+  ctx.fillRect(70, 140, W - 140, H - 280);
+  ctx.fillStyle = ground;
+  for (let x = 70; x <= W - 70; x += 47) {
+    for (const y of [140, H - 140]) { ctx.beginPath(); ctx.arc(x, y, 14, 0, 7); ctx.fill(); }
+  }
+  text([t().posterHead], 38, 700, ink, 50, 50);
+  ctx.font = `600 32px ${mono}`;
+  ctx.fillText(`${t().name} · review-roast`, W / 2, H - 72);
+
+  const title = measure(share.title, 74, 800, 700);
+  const quip = measure(share.quip, 54, 700, 800);
+  const fine = measure(armorLine, 30, 400, 780);
+  ctx.font = `650 36px ${sans}`;
+  const rows = [];
+  for (const item of share.badges) {
+    const label = badgeLabel(item);
+    const pill = {label, tone: item.tone, width: ctx.measureText(label).width + 56};
+    const row = rows.at(-1);
+    if (row && row.width + 18 + pill.width <= 840) { row.pills.push(pill); row.width += 18 + pill.width; }
+    else rows.push({pills: [pill], width: pill.width});
+  }
+  const fineTop = H - 240 - fine.length * 42;
+  const used = 400 + 56 + title.length * 86 + 60 + quip.length * 70 + (rows.length ? 44 + rows.length * 80 : 0);
+  const size = 400 + Math.min(0, fineTop - 190 - used - 40); // Long cards get a smaller mascot.
+  let y = 190 + Math.max(0, (fineTop - 40 - 190 - used) / 2);
+
+  ctx.drawImage(image, (W - size) / 2, y, size, size);
+  y += size + 56;
+  ctx.font = `800 74px ${sans}`;
+  const boxWidth = Math.max(...title.map(line => ctx.measureText(line).width)) + 76;
+  const boxHeight = title.length * 86 + 20;
+  ctx.save();
+  ctx.translate(W / 2, y + boxHeight / 2 - 10);
+  ctx.rotate(-.06);
+  ctx.strokeStyle = stamp;
+  for (const [grow, line] of [[0, 4], [9, 9]]) {
+    ctx.lineWidth = line;
+    ctx.beginPath();
+    ctx.roundRect(-boxWidth / 2 - grow, -boxHeight / 2 - grow, boxWidth + 2 * grow, boxHeight + 2 * grow, 10);
+    ctx.stroke();
+  }
+  ctx.translate(-W / 2, 0);
+  text(title, 74, 800, stamp, -title.length * 43, 86);
+  ctx.restore();
+  y += title.length * 86 + 60;
+  text(quip, 54, 700, ink, y, 70);
+  y += quip.length * 70 + 44;
+  for (const row of rows) {
+    let x = (W - row.width) / 2;
+    for (const pill of row.pills) {
+      const color = {credit, note: soft}[pill.tone] ?? stamp;
+      ctx.beginPath();
+      ctx.roundRect(x, y, pill.width, 62, 31);
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = ctx.fillStyle = color;
+      ctx.stroke();
+      if (pill.tone === "credit") ctx.fill();
+      ctx.font = `650 36px ${sans}`;
+      ctx.fillStyle = pill.tone === "credit" ? paper : color;
+      ctx.fillText(pill.label, x + pill.width / 2, y + 33);
+      x += pill.width + 18;
+    }
+    y += 80;
+  }
+  ctx.strokeStyle = rule;
+  ctx.lineWidth = 3;
+  ctx.setLineDash([12, 12]);
+  ctx.beginPath();
+  ctx.moveTo(120, fineTop - 24);
+  ctx.lineTo(W - 120, fineTop - 24);
+  ctx.stroke();
+  // The whole waiver sits in this one spot.
+  text([t().posterWaiver], 32, 700, ink, fineTop, 46);
+  text(fine, 30, 400, soft, fineTop + 50, 42);
+}
+
+function button(label, onClick, className = "plain") {
+  const node = el("button", className, label);
+  node.type = "button";
+  node.addEventListener("click", () => onClick(node));
+  return node;
+}
+
+function startEngine() {
+  const worker = new Worker("engine.js", {type: "module"});
+  const waiting = new Map();
+  let count = 0;
+  const started = {
+    ready: false,
+    ask: (path, body) => new Promise((resolve, reject) => {
+      waiting.set(++count, {resolve, reject});
+      worker.postMessage({id: count, path, body});
+    }),
+  };
+  // The next request starts a new worker.
+  const fail = () => {
+    worker.terminate();
+    if (engine === started) engine = null;
+    waiting.forEach(({reject}) => reject(new Error("engine")));
+  };
+  worker.addEventListener("error", fail);
+  worker.addEventListener("message", ({data}) => {
+    if (data.failed) return fail();
+    if (data.ready) {
+      started.ready = true;
+      return setNotice(notice);
+    }
+    waiting.get(data.id).resolve(data);
+    waiting.delete(data.id);
+  });
+  return started;
+}
+
+async function askServer(path, body) {
+  const options = body ? {method: "POST", headers: {"Content-Type": "application/json"}, body} : {};
+  try {
+    const response = await fetch(path, options);
+    return {ok: response.ok, reply: await response.json()};
+  } catch {
+    throw new Error("network");
+  }
+}
+
+async function api(path, payload) {
+  const body = JSON.stringify(payload);
+  if (new Blob([body]).size > MAX_BYTES) throw new Error("too_large");
+  if (SOURCE) engine ??= startEngine();
+  const {ok, reply} = await (SOURCE ? engine.ask(path, body) : askServer(path, body));
+  if (!ok) throw Object.assign(new Error(reply.error), {detail: reply.detail});
+  return reply;
+}
+
+function setNotice(value) {
+  notice = value;
+  const status = $("status");
+  status.classList.toggle("error", Boolean(value?.key));
+  status.textContent = !value ? "" : value.working ? (engine && !engine.ready ? t().starting : t().working) : t().errors[value.key] ?? t().errors.other;
+}
+
+async function roast(requests) {
+  const controls = document.querySelectorAll("#intake button, #intake input, #intake textarea");
+  setNotice({working: true});
+  controls.forEach(node => { node.disabled = true; });
+  try {
+    const next = [];
+    for (const request of requests) next.push({request, data: await api("/api/roast", request)});
+    results = next;
+    setNotice(null);
+    renderResults();
+    $("cards").classList.add("fresh");
+    setTimeout(() => $("cards").classList.remove("fresh"), 800);
+    $("intake").hidden = true;
+    $("output").hidden = false;
+    scrollTo(0, 0);
+    $("summary").focus({preventScroll: true});
+  } catch (error) {
+    setNotice({key: error.message});
+  } finally {
+    controls.forEach(node => { node.disabled = false; });
+  }
+}
+
+async function roastFiles(fileList) {
+  const files = [...fileList];
+  if (!files.length) return;
+  if (files.some(file => !/\.(txt|md|text)$/i.test(file.name))) return setNotice({key: "bad_file"});
+  if (files.some(file => file.size > MAX_BYTES)) return setNotice({key: "too_large"});
+  const texts = await Promise.all(files.map(file => file.text()));
+  $("text").value = texts.length === 1 ? texts[0] : "";
+  roast(texts.map(text => ({text})));
+}
+
+const reviewName = id => `${t().review} ${id.replace(/^Review\s*/, "")}`;
+
+function formatMeta(meta) {
+  if (meta.criterion) {
+    const score = meta.score_label || meta.rating;
+    return score ? `${meta.criterion}: ${score}` : meta.criterion;
+  }
+  return [meta.words && t().words(meta.words), meta.demand, meta.count && `×${meta.count}`].filter(Boolean).join(", ");
+}
+
+function formatLines(lines) {
+  const shown = lines.length > 4 ? lines.slice(0, 3) : lines;
+  const rest = lines.length - shown.length;
+  return shown.map(n => `L${n}`).join(", ") + (rest ? `, +${rest}` : "");
+}
+
+// Same line boundaries as Python's str.splitlines, which produced the line numbers.
+const splitLines = text => text.split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/);
+
+function excerpt(lines, sourceLines) {
+  const list = el("dl", "quote");
+  for (const n of lines) list.append(el("div", "", el("dt", "", `L${n}`), el("dd", "", sourceLines[n - 1] ?? "")));
+  list.hidden = true;
+  return list;
+}
+
+const badgeLabel = ({tone, badge}) => (tone === "credit" ? "+ " : "") + badge;
+
+function panelSlip(card, ui, sourceLines, reviews) {
+  const panel = el("dl", "fields");
+  for (const review of reviews) {
+    const {review_id, verdict} = review[lang].card;
+    panel.append(el("dt", "", reviewName(review_id)), el("dd", "", verdict ?? ""));
+  }
+  const paper = el("article", "paper slip",
+    el("div", "head", panel, portrait(card.kind, card.title)),
+    el("p", "quip", card.quip));
+  paper.dataset.archetype = card.kind;
+  const list = el("ul", "findings");
+  for (const topic of card.topics) {
+    const row = el("div", "topic", el("span", "badge", topic.topic));
+    for (const side of topic.sides) {
+      const box = el("div", side.positive ? "side credit" : "side", el("p", "says", side.says));
+      for (const item of side.reviews) {
+        const where = [item.rating, formatLines(item.lines)].filter(Boolean).join("; ");
+        box.append(el("p", "", `${reviewName(item.review_id)} `, el("span", "where", where)));
+        if (item.lines.length) box.append(excerpt(item.lines, sourceLines));
+      }
+      row.append(box);
+    }
+    list.append(el("li", "", row));
+  }
+  paper.append(list, el("p", "fine", ui.footer));
+  return paper;
+}
+
+function slip(card, ui, sourceLines) {
+  const fields = el("dl", "fields");
+  const field = (name, value) => fields.append(el("dt", "", name), el("dd", "", value));
+  field(t().review, card.review_id.replace(/^Review\s*/, ""));
+  if (card.verdict) field(ui.verdict, card.verdict);
+  field(ui.format, card.source_format);
+
+  const paper = el("article", "paper slip",
+    el("div", "head", fields, portrait(card.archetype.id, card.archetype.title)),
+    el("p", "quip", card.quip));
+  paper.dataset.archetype = card.archetype.id;
+
+  const list = badges => el("ul", "findings", ...badges.map(item => {
+    const badge = el("span", `badge ${item.tone}`, badgeLabel(item));
+    const where = [item.source === "llm" && ui.llm_tag, formatMeta(item.meta), item.lines.length && formatLines(item.lines)].filter(Boolean).join("; ");
+    const row = el("li", "", el("div", "finding", badge, el("span", "where", where)), el("p", "", item.blurb));
+    if (item.lines.length) row.append(excerpt(item.lines, sourceLines));
+    return row;
+  }));
+  paper.append(card.badges.length ? list(card.badges) : el("ul", "findings", el("li", "", ui.no_findings)));
+  if (card.more_badges.length) {
+    paper.append(el("details", "more", el("summary", "", t().more(card.more_badges.length)), list(card.more_badges)));
+  }
+  paper.append(el("p", "fine", ui.footer));
+  return paper;
+}
+
+async function copyText(text, node) {
+  try { await navigator.clipboard.writeText(text); } catch { return false; }
+  flash(node);
+  return true;
+}
+
+function flash(node) {
+  const label = node.textContent;
+  if (label === t().copied) return;
+  node.textContent = t().copied;
+  setTimeout(() => { node.textContent = label; }, 1600);
+}
+
+const explain = error => t().errors[error.message] ?? t().errors.other;
+const nothingAdded = reply => reply.dropped ? t().noneSurvived(reply.dropped) : t().noneAdded;
+
+// The state lives in `data`, so a language switch during the call neither loses it nor sends twice.
+function askForm(request, data, index, refresh) {
+  const state = data.asks[index];
+  const message = el("p", "status", state.working ? t().askWorking : state.message?.() ?? "");
+  message.setAttribute("role", "status");
+  const send = button(t().askSend, async () => {
+    data.asks[index] = {working: true};
+    refresh();
+    try {
+      const reply = await api("/api/llm", {...request, index, lang});
+      if (reply.added) data.reviews[index] = reply.review;
+      data.asks[index] = reply.added ? null : {message: () => nothingAdded(reply)};
+    } catch (error) {
+      const detail = error.message.startsWith("llm_") && error.detail ? ` (${error.detail})` : "";
+      data.asks[index] = {message: () => explain(error) + detail};
+    }
+    refresh();
+  });
+  send.disabled = Boolean(state.working);
+  const id = reviewName(data.reviews[index][lang].card.review_id);
+  return [el("p", "", t().askNote(id, llm)), el("div", "row", send), message];
+}
+
+function replyForm(request, data, index) {
+  const area = el("textarea", "");
+  const label = el("label", "", t().replyLabel, area);
+  const message = el("p", "status");
+  message.setAttribute("role", "status");
+  const apply = button(t().apply, async () => {
+    if (!area.value.trim()) return area.focus();
+    apply.disabled = true;
+    try {
+      const reply = await api("/api/overlay", {...request, index, reply: area.value});
+      if (reply.added) {
+        data.reviews[index] = reply.review;
+        return renderResults();
+      }
+      message.textContent = nothingAdded(reply);
+    } catch (error) {
+      message.textContent = explain(error);
+    }
+    apply.disabled = false;
+  });
+  return el("div", "reply", label, el("div", "row", apply), message);
+}
+
+// Without an index, `entry` is a card that compares the reviews with each other.
+function renderCard(request, data, entry, sourceLines, index) {
+  const {card, share, share_text: shareText} = entry[lang];
+  const paper = (index === undefined ? panelSlip : slip)(card, data.ui[lang], sourceLines, data.reviews);
+  const panel = el("div", "paper export");
+  panel.hidden = true;
+
+  const openPanel = (note, text, canCopy) => {
+    const area = el("textarea", "");
+    area.value = text;
+    area.readOnly = true;
+    area.setAttribute("aria-label", note);
+    const message = el("p", "", note);
+    panel.replaceChildren(message, area);
+    if (canCopy) {
+      panel.append(el("div", "row", button(t().copy, async node => {
+        if (!await copyText(text, node)) { message.textContent = t().manual; area.select(); }
+      })));
+    }
+    panel.hidden = false;
+    if (!canCopy) area.select();
+  };
+
+  const openShare = async () => {
+    const canvas = el("canvas", "poster");
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", shareText);
+    let line = Math.floor(Math.random() * ARMOR[lang].length);
+    const draw = () => drawPoster(canvas, share, ARMOR[lang][line % ARMOR[lang].length]);
+    const png = () => new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    await draw();
+    panel.replaceChildren(el("p", "", t().shareNote), canvas, el("div", "row",
+      button(t().save, async () => {
+        const link = el("a", "");
+        link.href = URL.createObjectURL(await png());
+        link.download = `review-roast-${share.archetype}.png`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }, "primary"),
+      button(t().copyImage, async node => {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({"image/png": png()})]);
+          flash(node);
+        } catch { node.textContent = t().copyBlocked; }
+      }),
+      button(t().copyWords, async node => {
+        if (!await copyText(shareText, node)) openPanel(t().manual, shareText, false);
+      }),
+      button(t().swap, () => { line += 1; draw(); })));
+    panel.hidden = false;
+  };
+
+  const actions = el("div", "row", button(t().share, openShare, "primary"));
+  if (index !== undefined) {
+    actions.append(button(t().prompt, async node => {
+      node.disabled = true;
+      try {
+        const reply = await api("/api/prompt", {...request, index, lang});
+        openPanel(t().promptNote, reply.prompt, true);
+        panel.append(replyForm(request, data, index));
+      } catch (error) {
+        panel.replaceChildren(el("p", "", explain(error)));
+        panel.hidden = false;
+      }
+      node.disabled = false;
+    }));
+    if (llm) {
+      data.asks ??= {};
+      const refresh = () => data.nodes[index].replaceWith(renderCard(request, data, data.reviews[index], sourceLines, index));
+      const openAsk = () => {
+        data.asks[index] ??= {};
+        panel.replaceChildren(...askForm(request, data, index, refresh));
+        panel.hidden = false;
+      };
+      actions.append(button(t().ask, openAsk));
+      if (data.asks[index]) openAsk();
+    }
+  }
+
+  const quotes = paper.querySelectorAll(".quote");
+  if (quotes.length) {
+    const toggle = button(t().show, () => {
+      const open = quotes[0].hidden;
+      quotes.forEach(node => { node.hidden = !open; });
+      toggle.textContent = open ? t().hide : t().show;
+      toggle.setAttribute("aria-expanded", open);
+    });
+    toggle.setAttribute("aria-expanded", false);
+    actions.append(toggle);
+  }
+  const result = el("div", "result", paper, actions, panel);
+  if (index !== undefined) (data.nodes ??= {})[index] = result;
+  return result;
+}
+
+function renderResults() {
+  const total = results.reduce((sum, {data}) => sum + data.reviews.length, 0);
+  const compared = results.filter(({data}) => data.reviews.length > 1);
+  $("summary").textContent = total ? t().summary(total) : results[0]?.data.ui[lang].no_reviews ?? "";
+  if (compared.length && !compared.some(({data}) => data.panels.some(entry => entry[lang].card.kind === "conflict"))) {
+    $("summary").textContent += t().join + compared[0].data.ui[lang].no_conflicts;
+  }
+  if (results.some(({data}) => data.chinese)) $("summary").textContent += t().sentence + t().chinese;
+  $("cards").replaceChildren();
+  results.forEach(({request, data}, i) => {
+    if (results.length > 1) $("cards").append(el("h2", "group", t().source(i + 1)));
+    const sourceLines = splitLines(request.text);
+    data.panels.forEach(entry => $("cards").append(renderCard(request, data, entry, sourceLines)));
+    data.reviews.forEach((entry, index) => $("cards").append(renderCard(request, data, entry, sourceLines, index)));
+  });
+}
+
+function mascotButton({id, title}, onClick) {
+  const node = button(mascot(id), onClick, "");
+  node.dataset.archetype = id;
+  node.title = title;
+  node.setAttribute("aria-label", title);
+  return node;
+}
+
+function openGuide(id) {
+  if (!types) return;
+  guideType = id ?? guideType;
+  renderGuide();
+  if (!$("guide").open) $("guide").showModal();
+}
+
+function renderGuide() {
+  const current = types[lang].find(type => type.id === guideType);
+  if ($("roster").dataset.lang !== lang) {
+    $("roster").dataset.lang = lang;
+    $("roster").replaceChildren(...types[lang].map(type => mascotButton(type, () => openGuide(type.id))));
+  }
+  for (const node of $("roster").children) node.setAttribute("aria-pressed", node.dataset.archetype === guideType);
+  const badges = current.badges.map(item => el("span", `badge ${item.tone}`, badgeLabel(item)));
+  $("guide-card").dataset.archetype = current.id;
+  $("guide-card").replaceChildren(
+    portrait(current.id, current.title),
+    el("p", "about", current.about),
+    el("p", "quip", current.quip),
+    ...(badges.length ? [el("p", "small", current.id === "conflict" ? t().guideTopics : t().guideBadges), el("div", "chips", ...badges)] : []));
+}
+
+function renderPage() {
+  document.documentElement.lang = lang;
+  document.title = t().name;
+  document.querySelectorAll("[data-t]").forEach(node => { node.textContent = t()[node.dataset.t]; });
+  document.querySelector("[data-t=local]").textContent = SOURCE ? t().localWeb : llm ? t().localLlm : t().local;
+  $("terms-list").replaceChildren(...TERMS[lang].map(text => el("li", "", text)));
+  renderArmor();
+  document.querySelectorAll("[data-lang]").forEach(node => node.setAttribute("aria-pressed", node.dataset.lang === lang));
+  if (types) {
+    $("parade").replaceChildren(...types[lang].map(type => mascotButton(type, () => openGuide(type.id))));
+  }
+  $("samples").hidden = !examples.length;
+  $("chips").replaceChildren(...examples.map(sample => button(sample.label[lang], () => {
+    $("text").value = sample.text;
+    roast([{text: sample.text}]);
+  })));
+  setNotice(notice);
+  renderResults();
+}
+
+document.querySelectorAll("[data-lang]").forEach(node => node.addEventListener("click", () => {
+  lang = node.dataset.lang;
+  renderPage();
+}));
+$("text-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const text = $("text").value;
+  text.trim() ? roast([{text}]) : setNotice({key: "empty"});
+});
+$("files").addEventListener("change", event => {
+  roastFiles(event.target.files);
+  event.target.value = "";
+});
+$("again").addEventListener("click", () => {
+  $("output").hidden = true;
+  $("intake").hidden = false;
+  results = [];
+  $("cards").replaceChildren();
+  $("text").value = "";
+  $("text").focus();
+});
+
+// Handle drops anywhere, because the default action would navigate away to the file.
+addEventListener("dragover", event => {
+  event.preventDefault();
+  $("drop").classList.add("dragging");
+});
+addEventListener("dragleave", event => {
+  if (!event.relatedTarget) $("drop").classList.remove("dragging");
+});
+addEventListener("drop", event => {
+  event.preventDefault();
+  $("drop").classList.remove("dragging");
+  if ($("text").disabled) return;
+  const dropped = event.dataTransfer.getData("text/plain");
+  if (event.dataTransfer.files.length) roastFiles(event.dataTransfer.files);
+  else if (dropped && !$("intake").hidden) $("text").value = dropped;
+});
+
+$("more-armor").addEventListener("click", () => changeArmor(() => {
+  if (peeled) peeled = 0;
+  else armor = armor > ARMOR[lang].length ? 1 : armor + 1;
+}));
+$("peel").addEventListener("click", () => changeArmor(() => { peeled += 1; }));
+document.querySelectorAll("[data-terms]").forEach(node => node.addEventListener("click", () => $("terms").showModal()));
+$("terms-close").addEventListener("click", () => $("terms").close());
+document.querySelectorAll("[data-guide]").forEach(node => node.addEventListener("click", () => openGuide(results[0]?.data.reviews[0]?.[lang].card.archetype.id)));
+$("guide-close").addEventListener("click", () => $("guide").close());
+
+renderPage();
+if (SOURCE) {
+  engine = startEngine();
+  $("links").hidden = false;
+  $("source").href = SOURCE;
+  $("privacy").href = `${SOURCE}/blob/main/PRIVACY.md`;
+}
+askServer(SOURCE ? "start.json" : "/api/start").then(({reply}) => {
+  examples = reply.examples;
+  types = reply.types;
+  llm = reply.llm;
+  renderPage();
+}, error => setNotice({key: SOURCE ? "engine" : error.message}));
+</script>
+</body>
+</html>

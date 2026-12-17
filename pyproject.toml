@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "review-roast"
+version = "1.0.0"
+description = "Lighthearted, zero-dependency offline checkup cards for academic peer reviews."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+keywords = ["peer-review", "academia", "cli", "humor"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+[project.scripts]
+review-roast = "review_roast.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["review_roast*"]
+
+[tool.setuptools.package-data]
+review_roast = ["static/*", "examples/*.txt", "llm_rules.md"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "D1"]
+ignore = [
+    "E501", # Long strings read better unbroken. The formatter wraps the rest.
+    "RUF001", "RUF002", "RUF003", # Chinese punctuation is intentional.
+    "D102", "D105", "D107", # Methods with obvious names.
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]

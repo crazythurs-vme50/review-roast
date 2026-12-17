@@ -1,0 +1,19 @@
+# Local notes
+.collab/
+*.local.*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+dist/
+build/
+_site/
+
+# OS / Editors
+.DS_Store
+.vscode/
+.idea/
+.ruff_cache/

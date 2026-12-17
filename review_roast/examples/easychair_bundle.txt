@@ -1,0 +1,16 @@
+---------------- REVIEW 1 ----------------
+SCORE: 1 (weak accept)
+----- TEXT:
+**Summary. **The proposed system folds a fitted sheet in \(O(n!)\) time.
+The main contribution is a remarkably patient pair of robotic arms.
+The main contribution is a remarkably patient pair of robotic arms.
+
+---------------- REVIEW 2 ----------------
+SCORE: 0 (borderline)
+----- TEXT:
+The paper is well-structured and clearly written.
+It remains unclear whether the linen cupboard is large enough.
+The authors are encouraged to report the width of the door.
+Section 4.2 gives the height twice.
+Table 1 lists a pillowcase as a sheet.
+Figure 6 is upside down, or the bed is.

@@ -1,0 +1,25 @@
+Review #BISCUIT
+===============
+Overall merit
+-------------
+2. Weak reject
+
+Summary
+-------
+The authors propose a scheduler for the office biscuit tin.
+The idea is appealing but the validation seems a little dry.
+
+Table 2 counts crumbs as independent observations.
+I am willing to overlook this for the shortbread cohort.
+
+Required changes
+----------------
+One small request before I can recommend acceptance.
+Run a user study with every department before the rebuttal.
+
+Minor comments
+--------------
+The term "double dipping" deserves a formal definition.
+
+Line 24 uses a different unit of dunking time.
+Figure 1 shows the tin after the experiment, when it was empty.

@@ -1,0 +1,3 @@
+The proof that a sock can disappear in a sealed dryer is delightful.
+For acceptance, the authors must formalize the entire proof in Lean.
+I checked the repository and found the missing sock in the test fixtures.

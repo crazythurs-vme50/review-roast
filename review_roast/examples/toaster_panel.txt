@@ -1,0 +1,23 @@
+Review #CRUMB
+=============
+Overall merit: 4 (Accept)
+Rigor: 5 (Excellent)
+
+The paper is well written and lightly toasted.
+The evaluation is comprehensive, with nine kinds of bread.
+It also presents a novel approach to butter.
+
+Review #CRUST
+=============
+Overall merit: 1 (Reject)
+
+The proposed method is technically unsound, because toast does not un-toast.
+The evaluation is limited to a single slice.
+The contribution is incremental over the 1893 toaster.
+
+Review #JAM
+===========
+Overall merit: 2 (Weak reject)
+
+The writing is hard to follow after breakfast.
+Nobody measured the marmalade.

@@ -1,0 +1,21 @@
+Review #TEAPOT
+==============
+Overall merit: 3 (Weak accept)
+Rigor: 5 (Excellent)
+
+The experimental design is fundamentally flawed.
+All mugs were preheated, including the control group.
+
+Rebuttal Response by Author (synthetic)
+We must run a user study before the rebuttal.
+
+Review #KETTLE
+==============
+Recommendation: Accept
+
+I checked the README and reproduced the kettle whistle.
+Figure 3 captures the exact moment the cat left the room.
+A user study could be future work.
+
+Comment @teatime
+Run a user study before rebuttal.
